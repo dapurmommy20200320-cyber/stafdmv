@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POS Gerai - Dapur Mommy</title>
+  <style>
+    :root {
+      --primary: #e21b70; /* Warna tema */
+      --bg: #f0f2f5;
+      --white: #fff;
+      --text: #222;
+      --border: #ddd;
+    }
+
+    * { box-sizing: border-box; }
+    
+    body { 
+      font-family: system-ui, -apple-system, sans-serif; 
+      background: var(--bg); 
+      margin: 0; 
+      padding: 0; 
+      height: 100vh; 
+      display: flex; 
+      flex-direction: column; 
+    }
+
+    /* HEADER */
+    .pos-header {
+      background: var(--primary);
+      color: var(--white);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+    .pos-header h1 { margin: 0; font-size: 1.2rem; }
+
+    /* MAIN CONTAINER (Split Screen) */
+    .pos-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* KIRI: MENU AREA */
+    .menu-area {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      border-right: 1px solid #ddd;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .pos-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.1s;
+      display: flex;
+      flex-direction: column;
+    }
+    .pos-item:active { transform: scale(0.98); background: #f9f9f9; }
+
+    .pos-img {
+      height: 100px;
+      background: #eee;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .pos-info {
+      padding: 8px;
+      text-align: center;
+    }
+    .pos-name { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .pos-price { color: var(--primary); font-weight: bold; }
+
+    /* KANAN: SIDEBAR (CART) */
+    .sidebar {
+      width: 350px;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -2px 0 5px rgba(0,0,0,0.05);
+    }
+
+    .sidebar-header {
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      background: #fafafa;
+    }
+    .customer-input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .cart-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.9rem;
+    }
+    .cart-row-info { flex: 1; }
+    .cart-row-info div:first-child { font-weight: 600; }
+    .cart-row-info div:last-child { font-size: 0.8rem; color: #666; }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #f1f1f1;
+      padding: 2px;
+      border-radius: 4px;
+    }
+    .qty-btn {
+      width: 24px; height: 24px; border: none; background: #fff;
+      border-radius: 4px; cursor: pointer; font-weight: bold;
+    }
+
+    .payment-section {
+      padding: 15px;
+      border-top: 1px solid #eee;
+      background: #fafafa;
+    }
+    .pay-label { font-size: 0.75rem; font-weight: bold; color: #555; text-transform: uppercase; margin-bottom: 2px; display: block;}
+    
+    .total-display {
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-align: right;
+      color: var(--primary);
+      margin: 10px 0;
+    }
+
+    .form-select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 5px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    
+    .cash-input-container {
+      background: #fff3cd;
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      border: 1px solid #ffeeba;
+    }
+    .change-display {
+      text-align: right; font-weight: bold; font-size: 1.1rem;
+      color: #16a34a;
+      margin-top: 5px;
+    }
+
+    .btn-print {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-print:disabled { background: #ccc; cursor: not-allowed; }
+    .btn-reset {
+      background: transparent; color: #666; border: none; width: 100%; margin-top: 10px; cursor: pointer; text-decoration: underline; }
+
+    /* ================= CETAK RESIT (PRINT STYLES) ================= */
+    #receipt-area { display: none; } /* Sembunyi di skrin */
+
+    @media print {
+      body * { visibility: hidden; }
+      #receipt-area, #receipt-area * { visibility: visible; }
+      
+      #receipt-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 80mm; /* Lebar kertas thermal */
+        background: white;
+        color: black;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 12px;
+        padding: 10px;
+      }
+      .rcpt-line { border-bottom: 1px dashed black; margin: 5px 0; }
+      .rcpt-item { display: flex; justify-content: space-between; margin-bottom: 2px; }
+      .rcpt-bold { font-weight: bold; }
+      .rcpt-center { text-align: center; margin-bottom: 10px; }
+    }
+
+    /* RESPONSIVE UNTUK TELEFON/KECIL */
+    @media (max-width: 768px) {
+      .pos-container { flex-direction: column; }
+      .sidebar { width: 100%; height: 50vh; border-top: 2px solid #ddd; }
+      .menu-area { height: 50vh; }
+      .pos-header h1 { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="pos-header">
+    <h1>🏪 POS Gerai</h1>
+    <div style="font-size: 0.9rem;">Dapur Mommy</div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div class="pos-container">
+    
+    <!-- KIRI: MENU LIST -->
+    <div class="menu-area">
+      <div id="posMenuList" class="menu-grid"></div>
+    </div>
+
+    <!-- KANAN: SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <div class="pay-label">No Meja / Pelanggan</div>
+        <input type="text" id="custName" class="customer-input" placeholder="Meja 1 / Ali...">
+      </div>
+
+      <div class="cart-list" id="posCartList">
+        <!-- Cart items will appear here -->
+      </div>
+
+      <div class="payment-section">
+        <div class="total-display" id="posTotal">RM 0.00</div>
+        
+        <label class="pay-label">Kaedah Pembayaran</label>
+        <select id="paymentMethod" class="form-select" onchange="toggleCashInput()">
+          <option value="CASH">CASH (Tunai)</option>
+          <option value="QR">QR CODE</option>
+          <option value="WALLET">E-WALLET</option>
+        </select>
+
+        <!-- BAHAGIAN CASH -->
+        <div id="cashInputDiv" class="cash-input-container">
+          <label class="pay-label">Amaun Diterima (RM)</label>
+          <input type="number" id="cashReceived" class="form-select" oninput="calcChange()" placeholder="0.00">
+          <div class="change-display">Baki: RM <span id="changeAmount">0.00</span></div>
+        </div>
+        <!-- TAMAT BAHAGIAN CASH -->
+
+        <button class="btn-print" id="btnProcessOrder" onclick="processOrder()">
+          🖨️ CETAK & HANTAR
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN RECEIPT AREA FOR PRINTING -->
+  <div id="receipt-area">
+    <div class="rcpt-center">
+      <h3>DAPUR MOMMY</h3>
+      <div>No: <span id="rcptId"></span></div>
+      <div id="rcptTime"></div>
+      <div id="rcptCust" style="margin-bottom: 5px; font-size: 10px;"></div>
+    </div>
+    <div class="rcpt-line"></div>
+    <div id="rcptItems"></div>
+    <div class="rcpt-line"></div>
+    <div class="rcpt-item"><span>JUMLAH:</span> <span id="rcptTotal"></span></div>
+    <div class="rcpt-item"><span>BAYAR:</span> <span id="rcptPay"></span></div>
+    <div class="rcpt-item"><span>BAKI:</span> <span id="rcptChange"></span></div>
+    <div class="rcpt-center" style="margin-top: 10px; font-size: 10px;">Terima Kasih!</div>
+  </div>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    // Ganti dengan URL Web App Google Script Anda
+    const API_URL = "https://script.google.com/macros/s/AKfycbymNCR6zuDguiPAldiuh2Orx5t0HmHY5cVfbvMHdiSt_VMOen8SquOIoBzFHy9jRajv8Q/exec";
+    const WHATSAPP_NO = "601172431562";
+
+    let menuData = [];
+    let cart = [];
+
+    // 1. LOAD MENU
+    fetch(API_URL + "?action=menu")
+      .then(r => r.json())
+      .then(res => {
+        if(!res.status) { alert("Gagal memuat menu: " + res.msg); return; }
+        
+        const flat = [];
+        Object.keys(res.data).forEach(cat => {
+          res.data[cat].forEach(m => flat.push(m));
+        });
+        menuData = flat;
+        renderPosMenu();
+      })
+      .catch(e => {
+        console.error("Error:", e);
+        alert("Sila semak kabel internet.");
+      });
+
+    // 2. RENDER MENU (GRID)
+    function renderPosMenu() {
+      const container = document.getElementById("posMenuList");
+      container.innerHTML = "";
+      
+      menuData.forEach(m => {
+        const img = m.gambar ? m.gambar : `https://picsum.photos/seed/${m.id}/200/200`;
+        const el = document.createElement("div");
+        el.className = "pos-item";
+        el.onclick = () => addToCart(m);
+        
+        el.innerHTML = `
+          <div class="pos-img" style="background-image: url('${img}')"></div>
+          <div class="pos-info">
+            <div class="pos-name">${m.menu}</div>
+            <div class="pos-price">RM ${Number(m.harga).toFixed(2)}</div>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    // 3. CART LOGIC
+    function addToCart(item) {
+      const existing = cart.find(c => c.id === item.id);
+      if(existing) { existing.qty++; } 
+      else { cart.push({...item, qty: 1}); }
+      
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById("posCartList");
+      container.innerHTML = "";
+      let total = 0;
+      
+      if (cart.length === 0) {
+        container.innerHTML = "<div style='text-align:center; color:#999; padding:20px;'>Troli kosong.</div>";
+      }
+      
+      cart.forEach(c => {
+        total += Number(c.harga) * c.qty;
+        const div = document.createElement("div");
+        div.className = "cart-row";
+        
+        div.innerHTML = `
+          <div class="cart-row-info">
+            <div>${c.menu}</div>
+            <div>RM ${Number(c.harga).toFixed(2)} x ${c.qty}</div>
+          </div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty('${c.id}', -1)">-</button>
+            <span style="font-weight:bold; margin:0 5px;">${c.qty}</span>
+            <button class="qty-btn" onclick="changeQty('${c.id}', 1)">+</button>
+          </div>
+          <div style="font-weight:bold; width: 50px; text-align:right;">RM ${(Number(c.harga) * c.qty).toFixed(2)}</div>
+        `;
+        container.appendChild(div);
+      });
+
+      // Total Hanya Makanan (Tanpa Cash Change)
+      document.getElementById("posTotal").innerText = "RM " + total.toFixed(2);
+      
+      // Jika menukar kaedah bayaran, reset calculation baki
+      const method = document.getElementById("paymentMethod").value;
+      if(method !== "CASH") {
+        document.getElementById("changeAmount").innerText = "0.00";
+      }
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(c => c.id === id);
+      if(!item) return;
+      
+      item.qty += delta;
+      if(item.qty <= 0) { cart = cart.filter(c => c.id !== id); }
+      
+      renderCart();
+    }
+
+    // 4. UI TOGGLE (Cash / QR)
+    function toggleCashInput() {
+      const method = document.getElementById("paymentMethod").value;
+      const cashDiv = document.getElementById("cashInputDiv");
+      cashDiv.style.display = (method === "CASH") ? "block" : "none";
+      
+      // Reset
+      if(method !== "CASH") {
+        document.getElementById("cashReceived").value = "";
+        document.getElementById("changeAmount").innerText = "0.00";
+      }
+    }
+
+    function calcChange() {
+      const total = cart.reduce((t, i) => t + (Number(i.harga)*i.qty), 0);
+      const received = Number(document.getElementById("cashReceived").value) || 0;
+      const change = received - total;
+      
+      const el = document.getElementById("changeAmount");
+      if(change < 0) {
+        el.style.color = "red";
+        el.innerText = Math.abs(change).toFixed(2) + " (Kurang)";
+      } else {
+        el.style.color = "#16a34a";
+        el.innerText = change.toFixed(2);
+      }
+    }
+
+    // 5. CHECKOUT & PRINT
+    function processOrder() {
+      if(cart.length === 0) return alert("Troli kosong");
+
+      const custName = document.getElementById("custName").value || "Walk-in";
+      const payment = document.getElementById("paymentMethod").value;
+      
+      // Validate Cash
+      if (payment === "CASH") {
+        const total = cart.reduce((t, i) => t + (Number(i.harga)*i.qty), 0);
+        const received = Number(document.getElementById("cashReceived").value) || 0;
+        if(received < total) return alert(`Duit diterima tidak cukup! Jumlah: RM ${total.toFixed(2)}`);
+      }
+
+      const btn = document.getElementById("btnProcessOrder");
+      const originalText = btn.innerText;
+      btn.innerText = "PROSES...";
+      btn.disabled = true;
+
+      // Data Payload untuk Google Sheet
+      const payload = {
+        action: "order",
+        nama: custName,
+        alamat: "WALK-IN", // POS selalu Walk-in
+        jenis: "WALK-IN",
+        kawasan: "WALK-IN",
+        bayaran: payment,
+        cod: 0,
+        items: cart.map(i => ({ id: i.id, qty: i.qty }))
+      };
+
+      // --- A. SIAPKAN RESIT HTML ---
+      const resitId = "DM" + Date.now();
+      const total = cart.reduce((t, i) => t + (Number(i.harga)*i.qty), 0);
+      const received = (payment === "CASH") ? (Number(document.getElementById("cashReceived").value) || total) : total;
+      const change = received - total;
+
+      let itemsHtml = "";
+      cart.forEach(i => {
+        itemsHtml += `
+          <div class="rcpt-item">
+            <span>${i.menu} x${i.qty}</span>
+            <span>${(Number(i.harga)*i.qty).toFixed(2)}</span>
+          </div>`;
+      });
+      
+      // Masukkan ke dalam hidden div
+      const rcptDiv = document.getElementById("receipt-area");
+      document.getElementById("rcptId").innerText = resitId;
+      document.getElementById("rcptTime").innerText = new Date().toLocaleString('ms-MY');
+      document.getElementById("rcptCust").innerText = custName;
+      document.getElementById("rcptItems").innerHTML = itemsHtml;
+      document.getElementById("rcptTotal").innerText = total.toFixed(2);
+      document.getElementById("rcptPay").innerText = received.toFixed(2);
+      document.getElementById("rcptChange").innerText = change.toFixed(2);
+
+      // --- B. KIRIM KE GOOGLE SCRIPT ---
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" }, 
+        body: JSON.stringify(payload)
+      })
+      .then(r => r.json())
+      .then(res => {
+        if(!res.status) { throw res.msg; }
+
+        // 1. CETAK RESIT (Browser Print)
+        window.print();
+        
+        // 2. HANTAR KE WHATSAPP (Log)
+        // Kita guna teks dari resit yang dijana di atas
+        const plainText = `*RESIT ${resitId}*\n${custName}\n${itemsHtml.replace(/<\/?[^>]+(>|$)/g, "")}\nTotal: RM${total.toFixed(2)}\nBayar: ${payment}`;
+        window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(plainText)}`, "_blank");
+
+        // 3. RESET TROLI
+        cart = [];
+        document.getElementById("custName").value = "";
+        document.getElementById("cashReceived").value = "";
+        renderCart();
+        alert("Resit dicetak & Log dihantar ke WhatsApp!");
+      })
+      .catch(err => {
+        alert("Gagal: " + err);
+        console.error(err);
+      })
+      .finally(() => {
+        btn.innerText = originalText;
+        btn.disabled = false;
+      });
+    }
+  </script>
+</body>
+</html>
