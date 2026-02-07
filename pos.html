@@ -1,79 +1,153 @@
 <!DOCTYPE html>
 <html lang="ms">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>POS Gerai - Dapur Mommy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>POS Mobile - Dapur Mommy</title>
   <style>
     :root {
-      --primary: #e21b70; /* Warna tema */
-      --bg: #f0f2f5;
+      --primary: #e21b70;
+      --primary-dark: #b0155a;
+      --bg: #f8f9fa;
       --white: #fff;
       --text: #222;
       --border: #ddd;
     }
 
-    * { box-sizing: border-box; }
-    
-    body { 
-      font-family: system-ui, -apple-system, sans-serif; 
-      background: var(--bg); 
-      margin: 0; 
-      padding: 0; 
-      height: 100vh; 
-      display: flex; 
-      flex-direction: column; 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
     /* HEADER */
     .pos-header {
       background: var(--primary);
       color: var(--white);
-      padding: 10px 20px;
+      padding: 10px 15px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-      z-index: 10;
+      flex-shrink: 0;
     }
-    .pos-header h1 { margin: 0; font-size: 1.2rem; }
 
-    /* MAIN CONTAINER (Split Screen) */
-    .pos-container {
+    .pos-header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .status-badge {
+      font-size: 0.7rem;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* SEARCH BAR */
+    .search-container {
+      padding: 10px 15px;
+      background: var(--bg);
+      border-bottom: 1px solid #eee;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 15px 10px 35px;
+      /* Padding kiri untuk ikon */
+      border-radius: 20px;
+      border: 1px solid #ddd;
+      background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>') no-repeat 12px center;
+      font-size: 14px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* CATEGORY TABS */
+    .category-nav {
+      background: var(--bg);
+      padding: 5px 15px 10px 15px;
+      overflow-x: auto;
+      /* Scroll horizontal */
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
       display: flex;
-      flex: 1;
-      overflow: hidden;
+      gap: 8px;
+      border-bottom: 1px solid #ddd;
+      flex-shrink: 0;
+      /* Sembunyikan scrollbar */
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
 
-    /* KIRI: MENU AREA */
+    .category-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 20px;
+      background: #e9ecef;
+      color: #555;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .cat-chip.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 2px 5px rgba(226, 27, 112, 0.3);
+    }
+
+    /* KAWASAN MENU (GRID) */
     .menu-area {
       flex: 1;
-      padding: 15px;
+      padding: 10px;
       overflow-y: auto;
-      border-right: 1px solid #ddd;
+      background: #f0f2f5;
     }
 
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      grid-template-columns: 1fr 1fr;
+      /* 2 Kolom untuk telefon */
       gap: 10px;
+      padding-bottom: 70px;
+      /* Ruang untuk bar bawah */
     }
 
     .pos-item {
       background: var(--white);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       overflow: hidden;
       cursor: pointer;
-      transition: transform 0.1s;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     }
-    .pos-item:active { transform: scale(0.98); background: #f9f9f9; }
 
     .pos-img {
       height: 100px;
-      background: #eee;
+      background-color: #eee;
       background-size: cover;
       background-position: center;
     }
@@ -82,446 +156,528 @@
       padding: 8px;
       text-align: center;
     }
-    .pos-name { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .pos-price { color: var(--primary); font-weight: bold; }
 
-    /* KANAN: SIDEBAR (CART) */
-    .sidebar {
-      width: 350px;
+    .pos-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #333;
+      line-height: 1.2;
+      height: 2.4em;
+      overflow: hidden;
+    }
+
+    .pos-price {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    /* STICKY BOTTOM BAR (Floating Cart) */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
       background: var(--white);
+      border-top: 1px solid #ddd;
+      padding: 10px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+      z-index: 50;
+    }
+
+    .bar-info {
       display: flex;
       flex-direction: column;
-      box-shadow: -2px 0 5px rgba(0,0,0,0.05);
     }
 
-    .sidebar-header {
+    .bar-label {
+      font-size: 0.7rem;
+      color: #666;
+    }
+
+    .bar-total {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .bar-count {
+      font-size: 0.75rem;
+      color: #888;
+    }
+
+    .btn-view-cart {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 25px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(226, 27, 112, 0.3);
+    }
+
+    /* MODAL / POPUP TROLI */
+    .cart-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .cart-overlay.open {
+      display: block;
+      opacity: 1;
+    }
+
+    .cart-modal {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: var(--white);
+      height: 90vh;
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .cart-overlay.open .cart-modal {
+      transform: translateY(0);
+    }
+
+    .modal-header {
       padding: 15px;
       border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       background: #fafafa;
-    }
-    .customer-input {
-      width: 100%;
-      padding: 8px;
-      margin-top: 5px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      font-size: 14px;
+      border-radius: 20px 20px 0 0;
     }
 
-    .cart-list {
+    .modal-title {
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .btn-close {
+      font-size: 1.5rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #999;
+      padding: 0 10px;
+    }
+
+    .modal-body {
       flex: 1;
       overflow-y: auto;
       padding: 10px;
     }
 
-    .cart-row {
+    .modal-footer {
+      padding: 15px;
+      border-top: 1px solid #eee;
+      background: var(--white);
+    }
+
+    /* ELEMENTS DALAM MODAL */
+    .customer-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .cart-item-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 0;
+      padding: 10px;
       border-bottom: 1px solid #f0f0f0;
-      font-size: 0.9rem;
     }
-    .cart-row-info { flex: 1; }
-    .cart-row-info div:first-child { font-weight: 600; }
-    .cart-row-info div:last-child { font-size: 0.8rem; color: #666; }
 
-    .qty-control {
+    .item-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .item-price {
+      font-size: 0.8rem;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    .qty-box {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 10px;
       background: #f1f1f1;
-      padding: 2px;
-      border-radius: 4px;
-    }
-    .qty-btn {
-      width: 24px; height: 24px; border: none; background: #fff;
-      border-radius: 4px; cursor: pointer; font-weight: bold;
+      border-radius: 6px;
+      padding: 4px;
     }
 
-    .payment-section {
-      padding: 15px;
-      border-top: 1px solid #eee;
-      background: #fafafa;
-    }
-    .pay-label { font-size: 0.75rem; font-weight: bold; color: #555; text-transform: uppercase; margin-bottom: 2px; display: block;}
-    
-    .total-display {
-      font-size: 1.5rem;
-      font-weight: 800;
-      text-align: right;
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: white;
+      border-radius: 4px;
+      font-weight: bold;
       color: var(--primary);
-      margin: 10px 0;
+      cursor: pointer;
     }
 
     .form-select {
       width: 100%;
-      padding: 10px;
-      margin-bottom: 5px;
+      padding: 12px;
       border: 1px solid #ddd;
-      border-radius: 4px;
-      font-size: 14px;
-    }
-    
-    .cash-input-container {
-      background: #fff3cd;
-      padding: 10px;
-      border-radius: 4px;
-      margin-bottom: 10px;
-      border: 1px solid #ffeeba;
-    }
-    .change-display {
-      text-align: right; font-weight: bold; font-size: 1.1rem;
-      color: #16a34a;
-      margin-top: 5px;
+      border-radius: 8px;
+      font-size: 16px;
+      background: white;
+      margin-bottom: 15px;
     }
 
-    .btn-print {
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 15px;
+    }
+
+    .btn-submit {
       width: 100%;
       background: var(--primary);
       color: white;
       border: none;
       padding: 15px;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 1.1rem;
       font-weight: bold;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    .btn-print:disabled { background: #ccc; cursor: not-allowed; }
-    .btn-reset {
-      background: transparent; color: #666; border: none; width: 100%; margin-top: 10px; cursor: pointer; text-decoration: underline; }
-
-    /* ================= CETAK RESIT (PRINT STYLES) ================= */
-    #receipt-area { display: none; } /* Sembunyi di skrin */
-
-    @media print {
-      body * { visibility: hidden; }
-      #receipt-area, #receipt-area * { visibility: visible; }
-      
-      #receipt-area {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 80mm; /* Lebar kertas thermal */
-        background: white;
-        color: black;
-        font-family: 'Courier New', Courier, monospace;
-        font-size: 12px;
-        padding: 10px;
-      }
-      .rcpt-line { border-bottom: 1px dashed black; margin: 5px 0; }
-      .rcpt-item { display: flex; justify-content: space-between; margin-bottom: 2px; }
-      .rcpt-bold { font-weight: bold; }
-      .rcpt-center { text-align: center; margin-bottom: 10px; }
     }
 
-    /* RESPONSIVE UNTUK TELEFON/KECIL */
-    @media (max-width: 768px) {
-      .pos-container { flex-direction: column; }
-      .sidebar { width: 100%; height: 50vh; border-top: 2px solid #ddd; }
-      .menu-area { height: 50vh; }
-      .pos-header h1 { font-size: 1rem; }
+    .btn-submit:disabled {
+      background: #ccc;
+    }
+
+    .no-result {
+      text-align: center;
+      color: #999;
+      padding: 20px;
+      grid-column: 1/-1;
     }
   </style>
 </head>
+
 <body>
 
   <!-- HEADER -->
   <header class="pos-header">
-    <h1>🏪 POS Gerai</h1>
-    <div style="font-size: 0.9rem;">Dapur Mommy</div>
+    <h1>🏪 POS Mobile</h1>
+    <span class="status-badge" id="systemStatus">ONLINE</span>
   </header>
 
-  <!-- MAIN CONTENT -->
-  <div class="pos-container">
-    
-    <!-- KIRI: MENU LIST -->
-    <div class="menu-area">
-      <div id="posMenuList" class="menu-grid"></div>
+  <!-- SEARCH BAR -->
+  <div class="search-container">
+    <input type="text" id="searchInput" class="search-input" placeholder="Cari menu (cth: Nasi, Mee)..."
+      oninput="filterMenu()">
+  </div>
+
+  <!-- CATEGORY TABS -->
+  <div class="category-nav" id="categoryNav">
+    <!-- Tabs akan digenerate oleh Javascript -->
+    <div class="cat-chip active">SEMUA</div>
+  </div>
+
+  <!-- MENU AREA -->
+  <main class="menu-area">
+    <div id="posMenuList" class="menu-grid">
+      <div class="no-result">Sila tunggu...</div>
     </div>
+  </main>
 
-    <!-- KANAN: SIDEBAR -->
-    <div class="sidebar">
-      <div class="sidebar-header">
-        <div class="pay-label">No Meja / Pelanggan</div>
-        <input type="text" id="custName" class="customer-input" placeholder="Meja 1 / Ali...">
+  <!-- BOTTOM STICKY BAR -->
+  <div class="bottom-bar" onclick="openCart()">
+    <div class="bar-info">
+      <span class="bar-label">Jumlah</span>
+      <span class="bar-total" id="barTotal">RM 0.00</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div style="text-align:right;">
+        <span class="bar-count" id="barCount">0 Item</span>
       </div>
-
-      <div class="cart-list" id="posCartList">
-        <!-- Cart items will appear here -->
-      </div>
-
-      <div class="payment-section">
-        <div class="total-display" id="posTotal">RM 0.00</div>
-        
-        <label class="pay-label">Kaedah Pembayaran</label>
-        <select id="paymentMethod" class="form-select" onchange="toggleCashInput()">
-          <option value="CASH">CASH (Tunai)</option>
-          <option value="QR">QR CODE</option>
-          <option value="WALLET">E-WALLET</option>
-        </select>
-
-        <!-- BAHAGIAN CASH -->
-        <div id="cashInputDiv" class="cash-input-container">
-          <label class="pay-label">Amaun Diterima (RM)</label>
-          <input type="number" id="cashReceived" class="form-select" oninput="calcChange()" placeholder="0.00">
-          <div class="change-display">Baki: RM <span id="changeAmount">0.00</span></div>
-        </div>
-        <!-- TAMAT BAHAGIAN CASH -->
-
-        <button class="btn-print" id="btnProcessOrder" onclick="processOrder()">
-          🖨️ CETAK & HANTAR
-        </button>
-      </div>
+      <button class="btn-view-cart">LIHAT TROLI ></button>
     </div>
   </div>
 
-  <!-- HIDDEN RECEIPT AREA FOR PRINTING -->
-  <div id="receipt-area">
-    <div class="rcpt-center">
-      <h3>DAPUR MOMMY</h3>
-      <div>No: <span id="rcptId"></span></div>
-      <div id="rcptTime"></div>
-      <div id="rcptCust" style="margin-bottom: 5px; font-size: 10px;"></div>
+  <!-- CART MODAL -->
+  <div class="cart-overlay" id="cartOverlay" onclick="closeCart(event)">
+    <div class="cart-modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">Senarai Pesanan</div>
+        <button class="btn-close" onclick="closeCart(null, true)">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom: 10px;">
+          <label style="font-size:0.8rem; color:#888; font-weight:bold;">PELANGGAN</label>
+          <input type="text" id="custName" class="customer-input" placeholder="Nama / No Meja...">
+        </div>
+        <div id="posCartList"></div>
+      </div>
+      <div class="modal-footer">
+        <div class="total-row">
+          <span>Total</span>
+          <span id="modalTotal">RM 0.00</span>
+        </div>
+        <label style="font-size:0.8rem; color:#888; font-weight:bold; display:block; margin-bottom:5px;">KAEDAH
+          BAYAR</label>
+        <select id="paymentMethod" class="form-select">
+          <option value="CASH">TUNAI (CASH)</option>
+          <option value="QR">QR CODE / DFD</option>
+          <option value="WALLET">E-WALLET</option>
+        </select>
+        <button class="btn-submit" id="btnProcessOrder" onclick="processOrder()">HANTAR PESANAN</button>
+      </div>
     </div>
-    <div class="rcpt-line"></div>
-    <div id="rcptItems"></div>
-    <div class="rcpt-line"></div>
-    <div class="rcpt-item"><span>JUMLAH:</span> <span id="rcptTotal"></span></div>
-    <div class="rcpt-item"><span>BAYAR:</span> <span id="rcptPay"></span></div>
-    <div class="rcpt-item"><span>BAKI:</span> <span id="rcptChange"></span></div>
-    <div class="rcpt-center" style="margin-top: 10px; font-size: 10px;">Terima Kasih!</div>
   </div>
 
   <!-- JAVASCRIPT -->
   <script>
-    // Ganti dengan URL Web App Google Script Anda
     const API_URL = "https://script.google.com/macros/s/AKfycbymNCR6zuDguiPAldiuh2Orx5t0HmHY5cVfbvMHdiSt_VMOen8SquOIoBzFHy9jRajv8Q/exec";
     const WHATSAPP_NO = "601172431562";
 
-    let menuData = [];
+    // Mock Data dengan Kategori
+    const MOCK_DATA = {
+      "MAKANAN": [
+        { id: 101, menu: "Nasi Lemak Ayam", harga: 5.00, gambar: "" },
+        { id: 102, menu: "Nasi Goreng Kampung", harga: 6.00, gambar: "" },
+        { id: 103, menu: "Mee Goreng Mamak", harga: 4.50, gambar: "" },
+        { id: 104, menu: "Mee Hailam", harga: 5.50, gambar: "" },
+        { id: 108, menu: "Nasi Lemak Sotong", harga: 6.00, gambar: "" }
+      ],
+      "MINUMAN": [
+        { id: 105, menu: "Teh Tarik Ais", harga: 2.50, gambar: "" },
+        { id: 106, menu: "Kopi O Panas", harga: 1.50, gambar: "" },
+        { id: 109, menu: "Sirap Bandung", harga: 2.00, gambar: "" }
+      ],
+      "SIDER": [
+        { id: 107, menu: "Roti Bakar", harga: 3.00, gambar: "" },
+        { id: 110, menu: "Keropok", harga: 1.00, gambar: "" }
+      ]
+    };
+
+    let rawData = {}; // Data mentah ikut kategori
+    let activeCategory = "SEMUA";
     let cart = [];
 
-    // 1. LOAD MENU
-    fetch(API_URL + "?action=menu")
-      .then(r => r.json())
-      .then(res => {
-        if(!res.status) { alert("Gagal memuat menu: " + res.msg); return; }
-        
-        const flat = [];
-        Object.keys(res.data).forEach(cat => {
-          res.data[cat].forEach(m => flat.push(m));
-        });
-        menuData = flat;
-        renderPosMenu();
-      })
-      .catch(e => {
-        console.error("Error:", e);
-        alert("Sila semak kabel internet.");
-      });
+    // 1. INIT
+    window.onload = function () { loadMenu(); };
 
-    // 2. RENDER MENU (GRID)
-    function renderPosMenu() {
-      const container = document.getElementById("posMenuList");
+    function loadMenu() {
+      fetch(API_URL + "?action=menu")
+        .then(r => r.ok ? r.json() : Promise.reject("Server Error"))
+        .then(res => {
+          if (!res.status) throw new Error(res.msg);
+          // Terima data berdasarkan kategori
+          rawData = res.data;
+          document.getElementById('systemStatus').innerText = "LIVE";
+        })
+        .catch(err => {
+          console.warn("Demo Mode:", err);
+          rawData = MOCK_DATA;
+          document.getElementById('systemStatus').innerText = "DEMO";
+        })
+        .finally(() => {
+          renderCategories();
+          renderMenuItems();
+        });
+    }
+
+    // 2. RENDER KATEGORI (TABS)
+    function renderCategories() {
+      const container = document.getElementById("categoryNav");
       container.innerHTML = "";
-      
-      menuData.forEach(m => {
-        const img = m.gambar ? m.gambar : `https://picsum.photos/seed/${m.id}/200/200`;
-        const el = document.createElement("div");
-        el.className = "pos-item";
-        el.onclick = () => addToCart(m);
-        
-        el.innerHTML = `
-          <div class="pos-img" style="background-image: url('${img}')"></div>
-          <div class="pos-info">
-            <div class="pos-name">${m.menu}</div>
-            <div class="pos-price">RM ${Number(m.harga).toFixed(2)}</div>
-          </div>
-        `;
-        container.appendChild(el);
+
+      // Tab default "SEMUA"
+      const allTab = document.createElement("div");
+      allTab.className = "cat-chip active";
+      allTab.innerText = "SEMUA";
+      allTab.onclick = () => selectCategory("SEMUA", allTab);
+      container.appendChild(allTab);
+
+      // Loop data untuk dapatkan nama kategori
+      Object.keys(rawData).forEach(catName => {
+        const tab = document.createElement("div");
+        tab.className = "cat-chip";
+        tab.innerText = catName.toUpperCase();
+        tab.onclick = () => selectCategory(catName, tab);
+        container.appendChild(tab);
       });
     }
 
-    // 3. CART LOGIC
+    function selectCategory(catName, element) {
+      activeCategory = catName;
+
+      // Update UI style tabs
+      document.querySelectorAll('.cat-chip').forEach(el => el.classList.remove('active'));
+      element.classList.add('active');
+
+      // Filter menu
+      renderMenuItems();
+    }
+
+    // 3. RENDER ITEM (Dengan Filter Kategori & Search)
+    function renderMenuItems() {
+      const container = document.getElementById("posMenuList");
+      const searchTerm = document.getElementById("searchInput").value.toLowerCase();
+
+      container.innerHTML = "";
+      let hasItems = false;
+
+      // Loop setiap kategori dalam rawData
+      Object.keys(rawData).forEach(catName => {
+        // Jika kategori aktif BUKAN 'SEMUA' dan tidak sepadan, skip
+        if (activeCategory !== "SEMUA" && activeCategory !== catName) return;
+
+        const items = rawData[catName];
+        items.forEach(m => {
+          // Search Filter: Cek nama menu
+          if (m.menu.toLowerCase().includes(searchTerm)) {
+            hasItems = true;
+            const img = m.gambar ? m.gambar : `https://picsum.photos/seed/${m.id}/200/200`;
+            const el = document.createElement("div");
+            el.className = "pos-item";
+            el.onclick = () => addToCart(m);
+            el.innerHTML = `
+              <div class="pos-img" style="background-image: url('${img}')"></div>
+              <div class="pos-info">
+                <div class="pos-name">${m.menu}</div>
+                <div class="pos-price">RM ${Number(m.harga).toFixed(2)}</div>
+              </div>`;
+            container.appendChild(el);
+          }
+        });
+      });
+
+      if (!hasItems) {
+        container.innerHTML = `<div class="no-result">Tiada menu "${searchTerm}" di ${activeCategory.toLowerCase()}</div>`;
+      }
+    }
+
+    // Fungsi untuk Search Input
+    function filterMenu() {
+      renderMenuItems();
+    }
+
+    // 4. CART LOGIC
     function addToCart(item) {
       const existing = cart.find(c => c.id === item.id);
-      if(existing) { existing.qty++; } 
-      else { cart.push({...item, qty: 1}); }
-      
-      renderCart();
+      if (existing) existing.qty++;
+      else cart.push({ ...item, qty: 1 });
+      updateCartUI();
     }
 
-    function renderCart() {
-      const container = document.getElementById("posCartList");
-      container.innerHTML = "";
-      let total = 0;
-      
-      if (cart.length === 0) {
-        container.innerHTML = "<div style='text-align:center; color:#999; padding:20px;'>Troli kosong.</div>";
-      }
-      
-      cart.forEach(c => {
-        total += Number(c.harga) * c.qty;
-        const div = document.createElement("div");
-        div.className = "cart-row";
-        
-        div.innerHTML = `
-          <div class="cart-row-info">
-            <div>${c.menu}</div>
-            <div>RM ${Number(c.harga).toFixed(2)} x ${c.qty}</div>
-          </div>
-          <div class="qty-control">
-            <button class="qty-btn" onclick="changeQty('${c.id}', -1)">-</button>
-            <span style="font-weight:bold; margin:0 5px;">${c.qty}</span>
-            <button class="qty-btn" onclick="changeQty('${c.id}', 1)">+</button>
-          </div>
-          <div style="font-weight:bold; width: 50px; text-align:right;">RM ${(Number(c.harga) * c.qty).toFixed(2)}</div>
-        `;
-        container.appendChild(div);
-      });
+    function updateCartUI() {
+      const total = cart.reduce((t, i) => t + (Number(i.harga) * i.qty), 0);
+      const count = cart.reduce((t, i) => t + i.qty, 0);
 
-      // Total Hanya Makanan (Tanpa Cash Change)
-      document.getElementById("posTotal").innerText = "RM " + total.toFixed(2);
-      
-      // Jika menukar kaedah bayaran, reset calculation baki
-      const method = document.getElementById("paymentMethod").value;
-      if(method !== "CASH") {
-        document.getElementById("changeAmount").innerText = "0.00";
+      document.getElementById("barTotal").innerText = "RM " + total.toFixed(2);
+      document.getElementById("barCount").innerText = count + " Item";
+      document.getElementById("modalTotal").innerText = "RM " + total.toFixed(2);
+
+      const list = document.getElementById("posCartList");
+      list.innerHTML = "";
+
+      if (cart.length === 0) {
+        list.innerHTML = "<div style='text-align:center; padding:30px; color:#999;'>Troli kosong</div>";
+        document.getElementById("btnProcessOrder").disabled = true;
+      } else {
+        document.getElementById("btnProcessOrder").disabled = false;
+        cart.forEach(c => {
+          const row = document.createElement("div");
+          row.className = "cart-item-row";
+          row.innerHTML = `
+            <div>
+              <div class="item-name">${c.menu}</div>
+              <div class="item-price">RM ${(c.harga * c.qty).toFixed(2)}</div>
+            </div>
+            <div class="qty-box">
+              <button class="qty-btn" onclick="changeQty('${c.id}', -1)">-</button>
+              <span style="font-weight:bold; width:20px; text-align:center;">${c.qty}</span>
+              <button class="qty-btn" onclick="changeQty('${c.id}', 1)">+</button>
+            </div>`;
+          list.appendChild(row);
+        });
       }
     }
 
     function changeQty(id, delta) {
-      const item = cart.find(c => c.id === id);
-      if(!item) return;
-      
-      item.qty += delta;
-      if(item.qty <= 0) { cart = cart.filter(c => c.id !== id); }
-      
-      renderCart();
-    }
-
-    // 4. UI TOGGLE (Cash / QR)
-    function toggleCashInput() {
-      const method = document.getElementById("paymentMethod").value;
-      const cashDiv = document.getElementById("cashInputDiv");
-      cashDiv.style.display = (method === "CASH") ? "block" : "none";
-      
-      // Reset
-      if(method !== "CASH") {
-        document.getElementById("cashReceived").value = "";
-        document.getElementById("changeAmount").innerText = "0.00";
+      const item = cart.find(c => c.id == id);
+      if (item) {
+        item.qty += delta;
+        if (item.qty <= 0) cart = cart.filter(c => c.id != id);
+        updateCartUI();
       }
     }
 
-    function calcChange() {
-      const total = cart.reduce((t, i) => t + (Number(i.harga)*i.qty), 0);
-      const received = Number(document.getElementById("cashReceived").value) || 0;
-      const change = received - total;
-      
-      const el = document.getElementById("changeAmount");
-      if(change < 0) {
-        el.style.color = "red";
-        el.innerText = Math.abs(change).toFixed(2) + " (Kurang)";
-      } else {
-        el.style.color = "#16a34a";
-        el.innerText = change.toFixed(2);
-      }
-    }
+    // 5. MODAL CONTROLS
+    function openCart() { document.getElementById("cartOverlay").classList.add("open"); }
+    function closeCart(e, force = false) { if (force || e.target.id === "cartOverlay") document.getElementById("cartOverlay").classList.remove("open"); }
 
-    // 5. CHECKOUT & PRINT
+    // 6. PROCESS ORDER
     function processOrder() {
-      if(cart.length === 0) return alert("Troli kosong");
-
+      if (cart.length === 0) return;
       const custName = document.getElementById("custName").value || "Walk-in";
       const payment = document.getElementById("paymentMethod").value;
-      
-      // Validate Cash
-      if (payment === "CASH") {
-        const total = cart.reduce((t, i) => t + (Number(i.harga)*i.qty), 0);
-        const received = Number(document.getElementById("cashReceived").value) || 0;
-        if(received < total) return alert(`Duit diterima tidak cukup! Jumlah: RM ${total.toFixed(2)}`);
-      }
-
       const btn = document.getElementById("btnProcessOrder");
-      const originalText = btn.innerText;
-      btn.innerText = "PROSES...";
+
+      btn.innerText = "MEMPROSES...";
       btn.disabled = true;
 
-      // Data Payload untuk Google Sheet
       const payload = {
-        action: "order",
-        nama: custName,
-        alamat: "WALK-IN", // POS selalu Walk-in
-        jenis: "WALK-IN",
-        kawasan: "WALK-IN",
-        bayaran: payment,
-        cod: 0,
+        action: "order", nama: custName, alamat: "WALK-IN", jenis: "POS",
+        kawasan: "STORE", bayaran: payment,
         items: cart.map(i => ({ id: i.id, qty: i.qty }))
       };
 
-      // --- A. SIAPKAN RESIT HTML ---
-      const resitId = "DM" + Date.now();
-      const total = cart.reduce((t, i) => t + (Number(i.harga)*i.qty), 0);
-      const received = (payment === "CASH") ? (Number(document.getElementById("cashReceived").value) || total) : total;
-      const change = received - total;
+      const requestPromise = (document.getElementById('systemStatus').innerText === "DEMO")
+        ? Promise.resolve({ status: true })
+        : fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) }).then(r => r.json());
 
-      let itemsHtml = "";
-      cart.forEach(i => {
-        itemsHtml += `
-          <div class="rcpt-item">
-            <span>${i.menu} x${i.qty}</span>
-            <span>${(Number(i.harga)*i.qty).toFixed(2)}</span>
-          </div>`;
-      });
-      
-      // Masukkan ke dalam hidden div
-      const rcptDiv = document.getElementById("receipt-area");
-      document.getElementById("rcptId").innerText = resitId;
-      document.getElementById("rcptTime").innerText = new Date().toLocaleString('ms-MY');
-      document.getElementById("rcptCust").innerText = custName;
-      document.getElementById("rcptItems").innerHTML = itemsHtml;
-      document.getElementById("rcptTotal").innerText = total.toFixed(2);
-      document.getElementById("rcptPay").innerText = received.toFixed(2);
-      document.getElementById("rcptChange").innerText = change.toFixed(2);
+      requestPromise
+        .then(res => {
+          if (!res.status) throw new Error("Gagal");
+          const total = cart.reduce((t, i) => t + (Number(i.harga) * i.qty), 0);
+          const waText = `*PESANAN BARU - DAPUR MOMMY*\n\nPelanggan: ${custName}\nBayaran: ${payment}\n\n` +
+            cart.map(i => `- ${i.menu} x${i.qty} ... RM ${(i.harga * i.qty).toFixed(2)}`).join('\n') +
+            `\n\n*TOTAL: RM ${total.toFixed(2)}*`;
 
-      // --- B. KIRIM KE GOOGLE SCRIPT ---
-      fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain" }, 
-        body: JSON.stringify(payload)
-      })
-      .then(r => r.json())
-      .then(res => {
-        if(!res.status) { throw res.msg; }
-
-        // 1. CETAK RESIT (Browser Print)
-        window.print();
-        
-        // 2. HANTAR KE WHATSAPP (Log)
-        // Kita guna teks dari resit yang dijana di atas
-        const plainText = `*RESIT ${resitId}*\n${custName}\n${itemsHtml.replace(/<\/?[^>]+(>|$)/g, "")}\nTotal: RM${total.toFixed(2)}\nBayar: ${payment}`;
-        window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(plainText)}`, "_blank");
-
-        // 3. RESET TROLI
-        cart = [];
-        document.getElementById("custName").value = "";
-        document.getElementById("cashReceived").value = "";
-        renderCart();
-        alert("Resit dicetak & Log dihantar ke WhatsApp!");
-      })
-      .catch(err => {
-        alert("Gagal: " + err);
-        console.error(err);
-      })
-      .finally(() => {
-        btn.innerText = originalText;
-        btn.disabled = false;
-      });
+          window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(waText)}`, "_blank");
+          cart = []; document.getElementById("custName").value = ""; updateCartUI(); closeCart(null, true); alert("Pesanan dihantar!");
+        })
+        .catch(err => { alert("Ralat: " + err); })
+        .finally(() => { btn.innerText = "HANTAR PESANAN"; btn.disabled = false; });
     }
   </script>
 </body>
+
 </html>
