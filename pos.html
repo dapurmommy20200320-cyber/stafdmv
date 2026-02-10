@@ -1134,7 +1134,7 @@
             `*TOTAL: RM ${total.toFixed(2)}*`;
 
           setTimeout(() => {
-            window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(waMsg)}`, "_blank");
+            window.location.href=`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(waMsg)}`;
           }, 1000);
 
           // Reset System
